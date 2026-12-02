@@ -2,7 +2,7 @@
  <!-- Retain TabViewItem's native header/close parts and state names so keyboard,
       middle-click, close requests and accessibility keep their standard behavior. -->
  <Style x:Key="PillTabStyle" TargetType="TabViewItem">
-  <Setter Property="MinHeight" Value="38"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="2,0"/>
+  <Setter Property="MinHeight" Value="40"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="2,0"/>
   <Setter Property="BorderThickness" Value="0"/><Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="Normal"/>
   <Setter Property="UseSystemFocusVisuals" Value="True"/>
   <Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -21,11 +21,11 @@
      <VisualStateGroup x:Name="IconStates"><VisualState x:Name="Icon"/><VisualState x:Name="NoIcon"><VisualState.Setters><Setter Target="IconBox.Visibility" Value="Collapsed"/></VisualState.Setters></VisualState></VisualStateGroup>
      <VisualStateGroup x:Name="CloseIconStates"><VisualState x:Name="CloseButtonVisible"/><VisualState x:Name="CloseButtonCollapsed"><VisualState.Setters><Setter Target="CloseButton.Visibility" Value="Collapsed"/></VisualState.Setters></VisualState></VisualStateGroup>
     </VisualStateManager.VisualStateGroups>
-    <Grid x:Name="TabContainer" Background="Transparent" CornerRadius="15" Padding="12,0,6,0" MinHeight="30" Control.IsTemplateFocusTarget="True" FocusVisualMargin="0">
+    <Grid x:Name="TabContainer" Background="Transparent" CornerRadius="{StaticResource NavigationCapsuleRadius}" Padding="{StaticResource NavigationTabPadding}" MinHeight="{StaticResource NavigationCapsuleHeight}" Control.IsTemplateFocusTarget="True" FocusVisualMargin="0">
      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Viewbox x:Name="IconBox" Width="14" Height="14" Margin="0,0,6,0"><ContentControl x:Name="IconControl" Content="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TabViewTemplateSettings.IconElement}" IsTabStop="False" Foreground="{ThemeResource NavigationTextBrush}"/></Viewbox>
      <!-- Native TabViewItem updates this presenter's header content itself. -->
-     <ContentPresenter x:Name="ContentPresenter" Grid.Column="1" Content="" ContentTemplate="{TemplateBinding HeaderTemplate}" FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}" Foreground="{ThemeResource TabViewItemHeaderForeground}" VerticalAlignment="Center"/>
+     <ContentPresenter x:Name="ContentPresenter" Grid.Column="1" Content="" ContentTemplate="{TemplateBinding HeaderTemplate}" FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}" Foreground="{ThemeResource TabViewItemHeaderForeground}" VerticalAlignment="Center" Margin="0,0,0,2"/>
      <Button x:Name="CloseButton" Grid.Column="2" Content="&#xE711;" Margin="6,0,0,0" Width="22" Height="22" MinWidth="0" MinHeight="0" CornerRadius="11" IsTabStop="False" IsTextScaleFactorEnabled="False" Style="{StaticResource NavigationButton}" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="9" Foreground="{ThemeResource TabViewItemHeaderForeground}" AutomationProperties.Name="タブを閉じる" ToolTipService.ToolTip="タブを閉じる"/>
     </Grid>
    </Grid>
@@ -36,5 +36,6 @@
       remove elevation/underline strokes in every interaction state. -->
  <Style x:Key="NavigationTextBox" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
   <Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="Transparent"/><Setter Property="CornerRadius" Value="14"/>
+  <Setter Property="VerticalContentAlignment" Value="Center"/>
  </Style>
 </ResourceDictionary>

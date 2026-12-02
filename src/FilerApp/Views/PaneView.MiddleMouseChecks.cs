@@ -2,6 +2,34 @@
 namespace FilerApp.Views;
 public sealed partial class PaneView
 {
+    internal async Task DebugCheckListedMiddleAsync(string origin, string folder, string file, List<string> results)
+    {
+        await NavigateAsync(origin);
+        foreach (var mode in Enum.GetValues<Core.FileViewMode>())
+        {
+            SetDisplayMode(mode); await Task.Delay(60);
+            var original = Current!; int count = Models.Count;
+            var entry = original.Entries.Single(x => x.Path == folder);
+            Files.ScrollIntoView(entry); Files.UpdateLayout();
+            var row = (Microsoft.UI.Xaml.Controls.ListViewItem)Files.ContainerFromItem(entry);
+            var point = row.TransformToVisual(Files).TransformPoint(new Windows.Foundation.Point(row.ActualWidth - 2, row.ActualHeight / 2));
+            var target = ListingMiddleTargetAt(point);
+            if (target != entry) throw new InvalidOperationException("Middle-click hit test missed folder row whitespace");
+            await OpenMiddleFolderAsync(target);
+            if (Models.Count != count + 1 || Current?.Path != folder || original.Path != origin || !Models.Contains(original))
+                throw new InvalidOperationException("Listed folder did not open in a separate tab");
+            CloseCurrent(); Tabs.SelectedItem = original;
+            results.Add($"PASS {PaneLabel.Text} {mode}: middle-click target on folder row whitespace opens a new tab and retains the original folder");
+        }
+        SetDisplayMode(Core.FileViewMode.Details); await Task.Delay(50);
+        var item = Current!.Entries.Single(x => x.Path == file);
+        Files.ScrollIntoView(item); Files.UpdateLayout();
+        var fileRow = (Microsoft.UI.Xaml.Controls.ListViewItem)Files.ContainerFromItem(item);
+        var filePoint = fileRow.TransformToVisual(Files).TransformPoint(new Windows.Foundation.Point(8, fileRow.ActualHeight / 2));
+        if (ListingMiddleTargetAt(filePoint) != null || ListingMiddleTargetAt(new(-1, -1)) != null)
+            throw new InvalidOperationException("Non-folder middle click became an open-folder target");
+        results.Add($"PASS {PaneLabel.Text}: file rows and background are excluded from middle-click folder opening");
+    }
     internal void DebugCloseBackgroundTab() => CloseModel(Models.First(x => x != Current));
     internal async Task DebugCheckMiddleCloseAsync(List<string> results)
     {

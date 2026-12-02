@@ -13,5 +13,6 @@
     <Compile Include="../../src/FilerApp/Services/SharePointShortcutService.cs" Link="SharePointShortcutService.cs" />
     <Compile Include="../../src/FilerApp/Services/DeletionPlan.cs" Link="DeletionPlan.cs" />
     <Compile Include="../../src/FilerApp/Services/FileCollision.cs" Link="FileCollision.cs" />
+    <Compile Include="../../src/FilerApp/Services/ArchiveExtractionService.cs" Link="ArchiveExtractionService.cs" />
   </ItemGroup>
 </Project>

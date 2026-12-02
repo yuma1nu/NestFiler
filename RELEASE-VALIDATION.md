@@ -1,4 +1,16 @@
-# 試用版の公開確認
+# 公開版の確認
+
+## v0.1.6（2026-12-03）
+
+- `scripts/Publish.ps1` で作成済みの Windows x64 自己完結型 Release ZIP を使用。元ZIPのSHA256 `9ad3aa3e36b9632dd9dae5d17f097ca008d3d4a8f8f945ba263a4041ae6a7591` が準備時の記録と一致し、アプリソースが完成済みバイナリより新しくないことを確認。
+- `dotnet run --project tests/FilerApp.Checks -c Release --no-restore`: 基盤チェック209件が成功。
+- 公開用の同梱案内を更新してZIPとSHA256を再作成。実行ファイル等の完成済みビルドは維持。
+- `scripts/CheckPortable.ps1 -ZipPath ./artifacts/NestFiler-win-x64-v0.1.6.zip`: 最終ZIPの4項目成功。アイコンと実行時リソースの同梱、隔離プロファイルでの起動応答、単一起動、正常終了と設定保存、再起動、アプリのエラーログなしを確認。
+- 実行ファイルのバージョンは `0.1.6.0`。実行ファイルから抽出した32pxアイコンが、同梱のウィンドウ用ICOと一致することを確認。
+- 公開フォルダのICOがソースのICOと同一であることもSHA256で照合。
+- 最終ZIPのSHA256は `4681adeb408a8ae8ff53ee77b70967e48c62f1d9674b6943c6429a3fbfac350a`。
+- 公開は `scripts/Publish-GitHubRelease.ps1 -Stable` を使用。通常リリース（Pre-releaseを外す）かつLatestとして公開し、添付ファイルのサイズ・SHA256と公開状態を確認する。
+- タブ表示位置の既知の断続的なずれや、クリーンPC・実SMB共有等の未検証事項はリリースノートに継続して記載。今回の確認は全環境での動作保証を意味しない。
 
 ## v0.1.5（2026-11-19）
 

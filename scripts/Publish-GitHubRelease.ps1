@@ -1,8 +1,11 @@
-param([switch]$CheckOnly)
+param([switch]$CheckOnly, [switch]$Stable)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 [xml]$project = Get-Content -LiteralPath (Join-Path $root 'src/FilerApp/FilerApp.csproj')
 $tag = 'v' + [string]$project.Project.PropertyGroup.Version
+$isPrerelease = !$Stable.IsPresent
+$releaseName = if ($Stable) { "Nest Filer $tag" } else { "Nest Filer $tag — 試用版" }
+$makeLatest = if ($Stable) { 'true' } else { 'false' }
 $repository = 'yuma1nu/NestFiler'
 $api = "https://api.github.com/repos/$repository"
 $env:GIT_TERMINAL_PROMPT = '0'
@@ -27,7 +30,7 @@ try {
     $release = $releases | Where-Object tag_name -eq $tag | Select-Object -First 1
     if ($release -and !$release.draft) { throw "Release already published: $($release.html_url)" }
     if (!$release) {
-        $body = @{ tag_name = $tag; target_commitish = $sha; name = "Nest Filer $tag — 試用版"; body = Get-Content -LiteralPath (Join-Path $root 'RELEASE-NOTES.md') -Raw; draft = $true; prerelease = $true } | ConvertTo-Json
+        $body = @{ tag_name = $tag; target_commitish = $sha; name = $releaseName; body = Get-Content -LiteralPath (Join-Path $root 'RELEASE-NOTES.md') -Raw; draft = $true; prerelease = $isPrerelease } | ConvertTo-Json
         $release = Invoke-RestMethod -Method Post -Uri "$api/releases" -Headers $headers -ContentType 'application/json; charset=utf-8' -Body $body
     }
     $uploadBase = $release.upload_url -replace '\{.*$', ''
@@ -43,9 +46,15 @@ try {
         if ($asset.state -ne 'uploaded' -or $asset.size -ne $file.Length -or $asset.digest -ne "sha256:$hash") { throw "Release asset verification failed: $name" }
         "Verified uploaded asset: $name ($($file.Length) bytes), SHA256 $hash"
     }
-    $published = Invoke-RestMethod -Method Patch -Uri "$api/releases/$($release.id)" -Headers $headers -ContentType 'application/json' -Body (@{ draft = $false; prerelease = $true; make_latest = 'false' } | ConvertTo-Json)
-    if ($published.draft -or !$published.prerelease) { throw 'Release was not published as a pre-release' }
-    "Published pre-release: $($published.html_url)"
+    $published = Invoke-RestMethod -Method Patch -Uri "$api/releases/$($release.id)" -Headers $headers -ContentType 'application/json; charset=utf-8' -Body (@{ name = $releaseName; body = Get-Content -LiteralPath (Join-Path $root 'RELEASE-NOTES.md') -Raw; draft = $false; prerelease = $isPrerelease; make_latest = $makeLatest } | ConvertTo-Json)
+    if ($published.draft -or $published.prerelease -ne $isPrerelease) { throw 'Release publication state does not match the requested type' }
+    if ($Stable) {
+        $latest = Invoke-RestMethod -Uri "$api/releases/latest" -Headers $headers
+        if ($latest.id -ne $published.id) { throw 'Published release is not marked as Latest' }
+        "Published stable release (Latest): $($published.html_url)"
+    } else {
+        "Published pre-release: $($published.html_url)"
+    }
 } finally {
     $headers.Clear()
 }

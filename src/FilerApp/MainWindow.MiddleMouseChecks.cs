@@ -13,6 +13,11 @@ public sealed partial class MainWindow
         var right = Directory.CreateDirectory(Path.Combine(root, "ORIGIN-B")).FullName;
         var favorite = Directory.CreateDirectory(Path.Combine(root, "MIDDLE-FOLDER")).FullName;
         var file = Path.Combine(favorite, "select-me.txt"); await File.WriteAllTextAsync(file, "middle click fixture");
+        foreach (var folder in new[] { origin, right })
+        {
+            Directory.CreateDirectory(Path.Combine(folder, "LIST-FOLDER"));
+            await File.WriteAllTextAsync(Path.Combine(folder, "listed.txt"), "list fixture");
+        }
         state.FavoriteNodes = [new() { Name = "整理用", Children = [new() { Name = "中クリック用フォルダ", Path = favorite }, new() { Name = "中クリック用ファイル", Path = file, IsFileLink = true }] }];
         await LeftPane.NavigateAsync(origin); await LeftPane.NavigateAsync(right, true);
         await RightPane.NavigateAsync(right);
@@ -27,6 +32,14 @@ public sealed partial class MainWindow
         void Check(bool success, string message) { if (!success) throw new InvalidOperationException(message); results.Add("PASS " + message); }
         try
         {
+            foreach (var pane in new[] { LeftPane, RightPane })
+            {
+                var origin = pane.Current!.Path;
+                int otherCount = (pane == LeftPane ? RightPane : LeftPane).Models.Count;
+                await pane.DebugCheckListedMiddleAsync(origin, Path.Combine(origin, "LIST-FOLDER"), Path.Combine(origin, "listed.txt"), results);
+                if ((pane == LeftPane ? RightPane : LeftPane).Models.Count != otherCount) throw new InvalidOperationException("Middle-click folder opening changed the other pane");
+            }
+            SetActive(LeftPane); LeftPane.FocusFiles();
             var aCount = LeftPane.Models.Count; var bCount = RightPane.Models.Count;
             await OpenPathInNewTabAsync(folder, true);
             Check(LeftPane.Models.Count == aCount + 1 && LeftPane.Current!.Path == folder && RightPane.Models.Count == bCount && active == LeftPane, "favorite folder callback opens one new tab in A only");

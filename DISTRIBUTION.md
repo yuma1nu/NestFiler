@@ -1,11 +1,11 @@
 # Nest Filer ポータブル版
 
-v0.1.5 / Windows x64向けの未署名試用版。Windows 11を主対象とします。
+v0.1.6 / Windows x64向けの未署名ポータブル版。Windows 11を主対象とします。
 
-配布先: https://github.com/yuma1nu/NestFiler/releases/tag/v0.1.5
+配布先: https://github.com/yuma1nu/NestFiler/releases/tag/v0.1.6
 
-`NestFiler-win-x64-v0.1.5.zip` と照合用の `.zip.sha256` を公開します。
-PowerShell の `Get-FileHash .\NestFiler-win-x64-v0.1.5.zip -Algorithm SHA256` で照合できます。
+`NestFiler-win-x64-v0.1.6.zip` と照合用の `.zip.sha256` を配布します。
+PowerShell の `Get-FileHash .\NestFiler-win-x64-v0.1.6.zip -Algorithm SHA256` で照合できます。
 
 1. ZIPをローカルの書き込み可能なフォルダに展開。
 2. フォルダ内のNestFiler.exeを起動。exeだけを取り出さず、同梱ファイルを維持してください。
@@ -18,6 +18,6 @@ PowerShell の `Get-FileHash .\NestFiler-win-x64-v0.1.5.zip -Algorithm SHA256` �
 名称変更後も既存のお気に入り・履歴・タブを引き継ぐため、この保存先を継続します。
 エラーログ: 同フォルダの `logs/app.log` と `app.previous.log`（各約1 MB）。エラーに含まれるローカルパス等が記録される場合があります。ファイル本文はログに記録しません。
 
-署名とインストーラーは未提供です。Windows の警告が表示される場合があります。正式配布前に署名、クリーンPC、ネットワーク共有、DPI、ファイル操作異常系の検証が必要です。重要なデータはバックアップし、まず検証用フォルダでお試しください。
+署名とインストーラーは未提供です。Windows の警告が表示される場合があります。クリーンPC、ネットワーク共有、DPI等の未確認事項はリリースノートを参照してください。重要なデータはバックアップし、まず検証用フォルダでお試しください。
 
 開発者向け: `FILERAPP_PROFILE_DIR` 環境変数を設定すると、そのローカルフォルダを独立した設定・ログ保存先として使用します。既存設定を使わない起動検証用です。通常利用では設定不要。共有フォルダを指定しないでください。

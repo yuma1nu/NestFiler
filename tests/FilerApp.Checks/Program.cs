@@ -11,6 +11,7 @@ try
 {
     if (Environment.GetEnvironmentVariable("FILERAPP_SHORTCUT_OPERATION_CHECK") == "1") { await SharePointChecks.CheckOperationsAsync(root, Check); return; }
     if (Environment.GetEnvironmentVariable("FILERAPP_DELETION_SERVICE_CHECK") == "1") { await DeletionChecks.RunAsync(root, Check); return; }
+    if (args.Contains("--archives-only")) { await ArchiveChecks.RunAsync(root, Check); Console.WriteLine($"{passed} archive checks passed"); return; }
     var a = Directory.CreateDirectory(Path.Combine(root, "A")).FullName;
     var b = Directory.CreateDirectory(Path.Combine(root, "B")).FullName;
     await File.WriteAllTextAsync(Path.Combine(a, "日本語.csv"), "値,単位\n1,mm");
@@ -149,6 +150,7 @@ try
     await SharePointChecks.RunAsync(root, Check);
     await DeletionChecks.RunAsync(root, Check);
     await CollisionChecks.RunAsync(root, Check);
+    await ArchiveChecks.RunAsync(root, Check);
     Console.WriteLine($"{passed} checks passed; fixture: {root}");
 }
 finally

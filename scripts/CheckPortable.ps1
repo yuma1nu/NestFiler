@@ -8,7 +8,7 @@ $application = Join-Path $checkRoot 'app'
 $profile = Join-Path $checkRoot 'profile'
 New-Item -ItemType Directory -Path $profile | Out-Null
 Expand-Archive -LiteralPath $ZipPath -DestinationPath $application
-foreach ($file in @('NestFiler.exe', 'NestFiler.dll', 'NestFiler.pri', 'App.xbf', 'MainWindow.xbf', 'DISTRIBUTION.md', 'RELEASE-NOTES.md')) {
+foreach ($file in @('NestFiler.exe', 'NestFiler.dll', 'NestFiler.pri', 'App.xbf', 'MainWindow.xbf', 'Assets/NestFiler.ico', 'DISTRIBUTION.md', 'RELEASE-NOTES.md')) {
     if (!(Test-Path -LiteralPath (Join-Path $application $file))) { throw "Missing portable file: $file" }
 }
 $version = (Get-Item -LiteralPath (Join-Path $application 'NestFiler.exe')).VersionInfo

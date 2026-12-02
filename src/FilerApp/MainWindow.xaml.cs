@@ -22,7 +22,10 @@ public sealed partial class MainWindow : Window
     private readonly DispatcherTimer saveTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     public MainWindow()
     {
+        StartupTrace.Mark("Window XAML begin");
         InitializeComponent();
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "NestFiler.ico"));
+        StartupTrace.Mark("Window XAML loaded");
         InitializeTitleBarTheme();
         Root.PreviewKeyDown += PreviewSpaceKeyDown;
         Root.PreviewKeyUp += PreviewSpaceKeyUp;
@@ -56,20 +59,31 @@ public sealed partial class MainWindow : Window
     private async void Initialize(object sender, RoutedEventArgs e)
     {
         Root.Loaded -= Initialize;
+        StartupTrace.Mark("Root Loaded");
         UpdateTitleBarTheme();
         try { state = await store.LoadAsync(); } catch (Exception ex) { stateWritable = false; ShowError($"設定の読み込みに失敗しました。元の設定を保護するため保存を停止します: {ex.Message}"); }
+        StartupTrace.Mark("State loaded");
         if (Environment.GetEnvironmentVariable("FILERAPP_PROFILE_DIR") != null && state.Left.Count == 0) { state.Left = [AppLog.DataDirectory]; state.Right = [AppLog.DataDirectory]; }
         RestoreWindowPlacement(); RestoreLayout();
         DualToggle.IsChecked = state.Dual; LeftSidebarToggle.IsChecked = state.LeftSidebarVisible; RightSidebarToggle.IsChecked = state.RightSidebarVisible;
         ApplyDual(); ApplySidebarVisibility(); RenderFavorites(); RenderRecent(); SetActive(LeftPane);
+        StartupTrace.Mark("Layout and sidebars restored");
         await Task.WhenAll(LeftPane.InitializeAsync(state.Left, state.LeftIndex, state.LeftSearches, state.LeftTabs), RightPane.InitializeAsync(state.Right, state.RightIndex, state.RightSearches, state.RightTabs));
+        StartupTrace.Mark("Both panes restored");
         previewEncoding = state.PreviewEncoding == "CP932" ? "CP932" : "UTF-8"; previewVisible = false;
         SetActive(state.ActiveRight && state.Dual ? RightPane : LeftPane);
         ready = true; Status.Text = "";
+        StartupTrace.Mark("Ready");
         _ = LoadPlacesAsync();
         if (!stateWritable) Status.Text = "設定を読み込めなかったため、保存を停止しています。元のstate.dbを保持しています。";
         else if (store.RecoveredBackup) Status.Text = "設定の読み込みに失敗したため、直前の保存内容から復旧しました。";
 #if DEBUG
+        if (Environment.GetEnvironmentVariable("FILERAPP_ARCHIVE_CHECK") == "1" && Environment.GetEnvironmentVariable("FILERAPP_PROFILE_DIR") != null) { await RunArchiveChecksAsync(); return; }
+        if (StartupTrace.Enabled)
+        {
+            await StartupTrace.SaveAsync();
+            if (Environment.GetEnvironmentVariable("FILERAPP_STARTUP_PROBE") == "1") { closing = true; Close(); return; }
+        }
         if (Environment.GetEnvironmentVariable("FILERAPP_NAVIGATION_PREVIEW") == "1" && Environment.GetEnvironmentVariable("FILERAPP_PROFILE_DIR") != null) { await ExportNavigationPreviewAsync(); return; }
         if (Environment.GetEnvironmentVariable("FILERAPP_ENTER_CHECK") == "1" && Environment.GetEnvironmentVariable("FILERAPP_PROFILE_DIR") != null) { await RunEnterChecksAsync(); return; }
         if (Environment.GetEnvironmentVariable("FILERAPP_COPY_DROP_CHECK") == "1" && Environment.GetEnvironmentVariable("FILERAPP_PROFILE_DIR") != null) { await RunCopyDropChecksAsync(); return; }
@@ -114,6 +128,7 @@ public sealed partial class MainWindow : Window
     {
         var input = new TextBox { Text = value, MinWidth = 300, MaxLength = 200 };
         var dialog = new ContentDialog { XamlRoot = Root.XamlRoot, Title = title, Content = input, PrimaryButtonText = "保存", CloseButtonText = "キャンセル", DefaultButton = ContentDialogButton.Primary };
+        dialog.Opened += (_, _) => { input.Focus(FocusState.Programmatic); input.SelectAll(); };
         return await dialog.ShowAsync() == ContentDialogResult.Primary && !string.IsNullOrWhiteSpace(input.Text) ? input.Text.Trim() : null;
     }
     private async void AddGroup(object sender, RoutedEventArgs e) => await CreateFavoriteFolderAsync(null);

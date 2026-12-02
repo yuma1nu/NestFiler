@@ -99,6 +99,7 @@ public sealed partial class PaneView
             {
                 var input = new TextBox { Text = value, MinWidth = 320, MaxLength = 32767 };
                 var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = title, Content = input, PrimaryButtonText = "適用", CloseButtonText = "キャンセル", DefaultButton = ContentDialogButton.Primary };
+                dialog.Opened += (_, _) => { input.Focus(FocusState.Programmatic); input.SelectAll(); };
                 if (await dialog.ShowAsync() == ContentDialogResult.Primary) await Apply(change(input.Text.Trim().Trim('"')));
             };
             menu.Items.Add(item);

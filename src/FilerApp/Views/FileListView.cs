@@ -45,6 +45,7 @@ public sealed class FileListView : ListView
     protected override bool IsItemItsOwnContainerOverride(object item) => item is ListViewItem;
     protected override void OnPointerPressed(PointerRoutedEventArgs e)
     {
+        if (e.GetCurrentPoint(this).Properties.PointerUpdateKind == Microsoft.UI.Input.PointerUpdateKind.MiddleButtonPressed) return;
         if (!e.Handled) blankPress = BeginMarquee?.Invoke(e) == true;
         if (!blankPress) base.OnPointerPressed(e);
     }
@@ -73,6 +74,7 @@ public sealed class FileListView : ListView
         internal void ResetDragHover() => VisualStateManager.GoToState(this, IsSelected ? "Selected" : "Normal", false);
         protected override void OnPointerPressed(PointerRoutedEventArgs e)
         {
+            if (e.GetCurrentPoint(this).Properties.PointerUpdateKind == Microsoft.UI.Input.PointerUpdateKind.MiddleButtonPressed) return;
             owner.ItemPressed?.Invoke(this, e); blankPress = owner.BeginMarquee?.Invoke(e) == true; owner.blankPress = blankPress;
             if (!blankPress) base.OnPointerPressed(e);
         }

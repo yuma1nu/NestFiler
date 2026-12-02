@@ -10,13 +10,18 @@ namespace FilerApp.Views;
 internal static class MiddleClick
 {
     public static void Attach(FrameworkElement row, Func<Task> action, Action<string> error)
+        => AttachTarget(row, _ => row, _ => action(), error);
+
+    public static void AttachTarget(FrameworkElement row, Func<Point, object?> targetAt, Func<object, Task> action, Action<string> error)
     {
-        uint? pointer = null; Point start = default;
+        uint? pointer = null; Point start = default; object? target = null;
         bool Inside(Point point) => point.X >= 0 && point.Y >= 0 && point.X < row.ActualWidth && point.Y < row.ActualHeight;
         row.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler((_, args) =>
         {
             var point = args.GetCurrentPoint(row);
             if (point.Properties.PointerUpdateKind != PointerUpdateKind.MiddleButtonPressed || point.Properties.IsLeftButtonPressed || point.Properties.IsRightButtonPressed) return;
+            target = targetAt(point.Position);
+            if (target == null) return;
             pointer = args.Pointer.PointerId; start = point.Position; args.Handled = true;
         }), true);
         row.AddHandler(UIElement.PointerMovedEvent, new PointerEventHandler((_, args) =>
@@ -29,9 +34,10 @@ internal static class MiddleClick
         {
             var point = args.GetCurrentPoint(row);
             if (point.Properties.PointerUpdateKind != PointerUpdateKind.MiddleButtonReleased || pointer != args.Pointer.PointerId) return;
-            pointer = null; args.Handled = true;
+            var pressedTarget = target; pointer = null; target = null; args.Handled = true;
             if (!Inside(point.Position) || Math.Abs(point.Position.X - start.X) > 6 || Math.Abs(point.Position.Y - start.Y) > 6) return;
-            try { await action(); } catch (Exception ex) { error(ex.Message); }
+            if (pressedTarget == null || !ReferenceEquals(pressedTarget, targetAt(point.Position))) return;
+            try { await action(pressedTarget); } catch (Exception ex) { error(ex.Message); }
         }), true);
         row.PointerExited += (_, args) => { if (!Inside(args.GetCurrentPoint(row).Position)) pointer = null; };
         row.PointerCanceled += (_, _) => pointer = null;

@@ -26,6 +26,7 @@ public sealed partial class PaneView : UserControl
     {
         InitializeComponent(); InitializeVisualWork(); InitializeColumns(); InitializeDisplay(); InitializePaneSearch(); Tabs.TabItemsSource = Models; InitializeTransfer(); InitializeMarquee(); InitializeBreadcrumbs(); InitializeTabContext(); InitializeFileContext(); InitializeWatching(); InitializeFilter();
         Frame.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(ActivatePane), true);
+        InitializeListingMiddleClick();
     }
     public void SetActive(bool active)
     {
@@ -35,12 +36,15 @@ public sealed partial class PaneView : UserControl
     }
     public async Task InitializeAsync(List<string> paths, int index, List<SearchOptions?>? searches = null, List<TabSnapshot>? snapshots = null)
     {
+        Services.StartupTrace.Mark(PaneLabel.Text + " pane restore begin");
         if (paths.Count == 0) paths = [Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)];
         // Start every independent load before awaiting: a slow share cannot hold up other tabs.
         var loads = paths.Select((path, i) => { var model = new TabViewModel(new FolderService()); Models.Add(model); if (snapshots?.ElementAtOrDefault(i) is { } snapshot) return model.RestoreAsync(snapshot); if (searches?.ElementAtOrDefault(i) is { } options) { model.PrepareSearch(options); if (!string.IsNullOrWhiteSpace(options.Query)) _ = model.RunSearchAsync(options); return Task.CompletedTask; } return model.NavigateAsync(path); }).ToArray();
         Tabs.SelectedIndex = Math.Clamp(index, 0, Models.Count - 1);
         await Task.WhenAll(loads);
+        Services.StartupTrace.Mark(PaneLabel.Text + " pane folders loaded");
         await RestorePositionAsync(); ConfigureWatcher();
+        Services.StartupTrace.Mark(PaneLabel.Text + " pane positions restored");
     }
     public async Task NavigateAsync(string path, bool newTab = false)
     {

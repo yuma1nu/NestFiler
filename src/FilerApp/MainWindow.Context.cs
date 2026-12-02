@@ -22,6 +22,7 @@ public sealed partial class MainWindow
         {
             var open = new MenuFlyoutItem { Text = "開く", KeyboardAcceleratorTextOverride = "Enter", IsEnabled = count == 1 };
             open.Click += async (_, _) => await pane.OpenAsync(); menu.Items.Add(open);
+            if (BuildExtractMenuItem(pane) is { } extract) menu.Items.Add(extract);
             Add("コピー", "copy", "Ctrl+C"); Add("切り取り", "cut", "Ctrl+X");
         }
         Add("貼り付け", "paste", "Ctrl+V", pane.Current?.IsSearch != true);

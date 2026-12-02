@@ -29,6 +29,7 @@ public sealed partial class MainWindow
         var path = tab.Path; // Capture before displaying the dialog.
         var panel = new StackPanel { Spacing = 8 }; panel.Children.Add(name); panel.Children.Add(destination);
         var dialog = new ContentDialog { XamlRoot = Root.XamlRoot, Title = "お気に入りに登録", Content = panel, PrimaryButtonText = "登録", CloseButtonText = "キャンセル" };
+        dialog.Opened += (_, _) => { name.Focus(FocusState.Programmatic); name.SelectAll(); };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary || string.IsNullOrWhiteSpace(name.Text)) return;
         var parent = ((FavoriteDestination)destination.SelectedItem).Folder;
         (parent?.Children ?? FavoriteRoots).Add(new() { Name = name.Text.Trim(), Path = path });

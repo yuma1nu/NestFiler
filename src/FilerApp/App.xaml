@@ -88,7 +88,13 @@
   <Style x:Key="NavigationButton" TargetType="Button" BasedOn="{StaticResource FlatRowButton}"><Setter Property="Width" Value="28"/><Setter Property="Height" Value="28"/><Setter Property="Padding" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Center"/></Style>
   <Style x:Key="CompactNavigationButton" TargetType="Button" BasedOn="{StaticResource NavigationButton}"><Setter Property="Height" Value="24"/><Setter Property="MinHeight" Value="24"/></Style>
   <Style x:Key="FavoriteSectionRow" TargetType="Button" BasedOn="{StaticResource FlatRowButton}"><Setter Property="Background" Value="{ThemeResource FavoriteSectionBackgroundBrush}"/><Setter Property="CornerRadius" Value="0"/></Style>
-  <Style x:Key="BreadcrumbButton" TargetType="Button" BasedOn="{StaticResource FlatRowButton}"><Setter Property="Foreground" Value="{ThemeResource NavigationTextBrush}"/><Setter Property="FontSize" Value="13"/><Setter Property="Height" Value="28"/><Setter Property="CornerRadius" Value="14"/><Setter Property="Padding" Value="8,0"/></Style>
+  <x:Double x:Key="NavigationCapsuleHeight">32</x:Double>
+  <CornerRadius x:Key="NavigationCapsuleRadius">16</CornerRadius>
+  <Thickness x:Key="NavigationTabPadding">14,0,8,0</Thickness>
+  <Thickness x:Key="NavigationSearchPadding">14,8,4,8</Thickness>
+  <!-- Optical centering: the default single-line button font sits slightly low. -->
+  <Thickness x:Key="NavigationBreadcrumbPadding">10,0,10,2</Thickness>
+  <Style x:Key="BreadcrumbButton" TargetType="Button" BasedOn="{StaticResource FlatRowButton}"><Setter Property="Foreground" Value="{ThemeResource NavigationTextBrush}"/><Setter Property="FontSize" Value="13"/><Setter Property="Height" Value="28"/><Setter Property="CornerRadius" Value="14"/><Setter Property="Padding" Value="{StaticResource NavigationBreadcrumbPadding}"/></Style>
   <Style x:Key="CurrentBreadcrumbButton" TargetType="Button" BasedOn="{StaticResource BreadcrumbButton}"><Setter Property="Background" Value="{ThemeResource BreadcrumbCurrentBrush}"/><Setter Property="Foreground" Value="{ThemeResource NavigationSelectedTextBrush}"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
   <Style x:Key="FooterViewToggle" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}"><Setter Property="Width" Value="28"/><Setter Property="Height" Value="24"/><Setter Property="MinWidth" Value="0"/><Setter Property="MinHeight" Value="24"/><Setter Property="Padding" Value="0"/><Setter Property="BorderThickness" Value="0"/><Setter Property="CornerRadius" Value="2"/><Setter Property="Background" Value="Transparent"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
   <Style x:Key="ViewModeButton" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}">
